@@ -1,8 +1,10 @@
 using LibraryAccounting.Data;
+using LibraryAccounting.Forms;
 using LibraryAccounting.Repositories;
 using LibraryAccounting.Repositories.Implementations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using PdfSharp; 
 using Serilog;
 using System;
 using System.IO;
@@ -17,6 +19,8 @@ namespace LibraryAccounting
         [STAThread]
         static void Main()
         {
+            PdfSharpLicense.SetAgplLicense();
+
             ApplicationConfiguration.Initialize();
             Application.Run(CreateContainer().Resolve<FormLibrary>());
         }
@@ -34,6 +38,10 @@ namespace LibraryAccounting
             container.RegisterType<ILiteraryItemRepository, LiteraryItemRepository>();
             container.RegisterType<ILoanRepository, LoanRepository>();
             container.RegisterType<ISupplyRepository, SupplyRepository>();
+
+            container.RegisterType<FormWordReport>();
+            container.RegisterType<FormExcelReport>();
+            container.RegisterType<FormPdfReport>();
 
             return container;
         }
