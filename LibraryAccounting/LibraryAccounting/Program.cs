@@ -4,7 +4,7 @@ using LibraryAccounting.Repositories;
 using LibraryAccounting.Repositories.Implementations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using PdfSharp; 
+using PdfSharp;
 using Serilog;
 using System;
 using System.IO;

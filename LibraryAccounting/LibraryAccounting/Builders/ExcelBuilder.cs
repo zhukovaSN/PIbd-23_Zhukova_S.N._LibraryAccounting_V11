@@ -20,6 +20,29 @@ namespace LibraryAccounting.Builders
             using var document = SpreadsheetDocument.Create(_filePath, SpreadsheetDocumentType.Workbook);
             var workbookPart = document.AddWorkbookPart();
             workbookPart.Workbook = new Workbook();
+
+            var stylesPart = workbookPart.AddNewPart<WorkbookStylesPart>();
+            stylesPart.Stylesheet = new Stylesheet();
+
+            var fonts = new Fonts();
+            fonts.Append(new DocumentFormat.OpenXml.Spreadsheet.Font());
+            fonts.Append(new DocumentFormat.OpenXml.Spreadsheet.Font(new Bold()));
+            stylesPart.Stylesheet.Append(fonts);
+
+            var fills = new Fills();
+            fills.Append(new Fill());
+            fills.Append(new Fill(new PatternFill() { PatternType = PatternValues.Gray125 }));
+            stylesPart.Stylesheet.Append(fills);
+
+            var borders = new Borders();
+            borders.Append(new Border());
+            stylesPart.Stylesheet.Append(borders);
+
+            var cellFormats = new CellFormats();
+            cellFormats.Append(new CellFormat() { FontId = 0, FillId = 0, BorderId = 0 });
+            cellFormats.Append(new CellFormat() { FontId = 1, FillId = 0, BorderId = 0, ApplyFont = true });
+            stylesPart.Stylesheet.Append(cellFormats);
+
             var worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
             var sheetData = new SheetData();
             worksheetPart.Worksheet = new Worksheet(sheetData);
@@ -28,21 +51,22 @@ namespace LibraryAccounting.Builders
             var sheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = 1, Name = "Отчет" };
             sheets.Append(sheet);
 
-            // 1. Заголовок (защита от null)
             var titleRow = new Row();
             var titleCell = new Cell() { DataType = CellValues.String, CellValue = new CellValue(title ?? string.Empty) };
             titleRow.Append(titleCell);
             sheetData.Append(titleRow);
 
-            // 2. Шапка таблицы
+            AddText(sheetData, "Сформировано автоматически системой учета библиотеки.");
+
             var headerRow = new Row();
             var headerCells = headers.Select(h => new Cell { DataType = CellValues.String, CellValue = new CellValue(h ?? string.Empty) });
             headerRow.Append(headerCells);
             sheetData.Append(headerRow);
 
-            // 3. Данные
             foreach (var rowData in rows)
             {
+                if (rowData.Count != headers.Count) continue;
+
                 var row = new Row();
                 foreach (var cellData in rowData)
                 {
@@ -62,11 +86,10 @@ namespace LibraryAccounting.Builders
                 sheetData.Append(row);
             }
 
-            // 4. Строка "Итого"
             var totalRow = new Row();
             foreach (var totalData in totals)
             {
-                var cell = new Cell();
+                var cell = new Cell() { StyleIndex = 1 };
                 if (totalData is int || totalData is double || totalData is decimal)
                 {
                     cell.DataType = CellValues.Number;
@@ -82,6 +105,14 @@ namespace LibraryAccounting.Builders
             sheetData.Append(totalRow);
 
             workbookPart.Workbook.Save();
+        }
+
+        private void AddText(SheetData sheetData, string text)
+        {
+            var row = new Row();
+            var cell = new Cell { DataType = CellValues.String, CellValue = new CellValue(text) };
+            row.Append(cell);
+            sheetData.Append(row);
         }
     }
 }

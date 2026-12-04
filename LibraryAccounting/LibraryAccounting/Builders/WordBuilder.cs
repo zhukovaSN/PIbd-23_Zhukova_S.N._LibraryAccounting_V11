@@ -64,24 +64,30 @@ namespace LibraryAccounting.Builders
             foreach (var header in headers)
             {
                 var cell = new TableCell(new Paragraph(new Run(new Text(header))));
-                cell.AppendChild(new TableCellProperties(new Bold()));
+                cell.AppendChild(new TableCellProperties(new Bold(), new TableCellWidth { Type = TableWidthUnitValues.Pct, Width = "5000" }));
                 headerRow.AppendChild(cell);
             }
             table.AppendChild(headerRow);
 
-            var dataRows = rows.Select(rowData =>
+            if (rows.Any())
             {
-                var row = new TableRow();
-                foreach (var cellData in rowData)
-                {
-                    row.AppendChild(new TableCell(new Paragraph(new Run(new Text(cellData ?? "")))));
-                }
-                return row;
-            });
+                var firstRow = rows.First();
+                var lastRows = rows.Skip(1);
 
-            foreach (var row in dataRows.Skip(0))
-            {
-                table.AppendChild(row);
+                var dataRows = lastRows.Select(rowData =>
+                {
+                    var row = new TableRow();
+                    foreach (var cellData in rowData)
+                    {
+                        row.AppendChild(new TableCell(new Paragraph(new Run(new Text(cellData ?? "")))));
+                    }
+                    return row;
+                });
+
+                foreach (var row in dataRows)
+                {
+                    table.AppendChild(row);
+                }
             }
 
             body.AppendChild(table);
