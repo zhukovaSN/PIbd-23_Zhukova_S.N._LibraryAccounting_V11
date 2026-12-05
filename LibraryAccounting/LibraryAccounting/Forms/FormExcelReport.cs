@@ -28,61 +28,74 @@ namespace LibraryAccounting.Forms
 
             dateTimePickerStart.Value = DateTime.Now.AddMonths(-1);
             dateTimePickerEnd.Value = DateTime.Now;
+
+            comboBoxItem.DataSource = _itemRepository.ReadItems();
+            comboBoxItem.DisplayMember = "Title";
+            comboBoxItem.ValueMember = "Id";
         }
 
         private void buttonGenerate_Click(object sender, EventArgs e)
         {
+            if (comboBoxItem.SelectedIndex < 0)
+            {
+                MessageBox.Show("Выберите издание для отчета!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             saveFileDialog1.Filter = "Файл Excel (*.xlsx)|*.xlsx";
-            saveFileDialog1.FileName = "Операции.xlsx";
+            saveFileDialog1.FileName = "Операции_по_изданию.xlsx";
 
             if (saveFileDialog1.ShowDialog() == DialogResult.OK)
             {
                 try
                 {
+                    var selectedItemId = (int)comboBoxItem.SelectedValue!;
+                    var selectedItemTitle = comboBoxItem.Text;
                     var startDate = dateTimePickerStart.Value.Date;
                     var endDate = dateTimePickerEnd.Value.Date;
 
-                    _logger.LogInformation("Начато формирование Excel-отчета за период с {Start} по {End}", startDate, endDate);
+                    _logger.LogInformation("Формирование Excel-отчета по изданию '{Title}' за период с {Start} по {End}",
+                        selectedItemTitle, startDate, endDate);
 
                     var loans = _loanRepository.ReadLoans()
-                        .Where(l => l.LoanDate.ToLocalTime().Date >= startDate && l.LoanDate.ToLocalTime().Date <= endDate)
+                        .Where(l => l.LiteraryItemId == selectedItemId &&
+                                    l.LoanDate.ToLocalTime().Date >= startDate &&
+                                    l.LoanDate.ToLocalTime().Date <= endDate)
                         .ToList();
 
                     var supplies = _supplyRepository.ReadSupplies()
-                        .Where(s => s.SupplyDate.ToLocalTime().Date >= startDate && s.SupplyDate.ToLocalTime().Date <= endDate)
+                        .Where(s => s.SupplyDate.ToLocalTime().Date >= startDate &&
+                                    s.SupplyDate.ToLocalTime().Date <= endDate)
                         .ToList();
 
-                    var items = _itemRepository.ReadItems().ToList();
+                    var loanData = loans.Select(l => new { Date = l.LoanDate.ToLocalTime().Date, Type = "Выдача", Qty = 1 });
+                    var supplyData = supplies.SelectMany(s => s.SupplyItems
+                        .Where(si => si.LiteraryItemId == selectedItemId)
+                        .Select(si => new { Date = s.SupplyDate.ToLocalTime().Date, Type = "Поставка", Qty = si.Count }));
 
-                    var loansGrouped = loans.GroupBy(l => l.LiteraryItemId).ToDictionary(g => g.Key, g => g.Count());
-                    var suppliesGrouped = supplies
-                        .SelectMany(s => s.SupplyItems)
-                        .GroupBy(si => si.LiteraryItemId)
-                        .ToDictionary(g => g.Key, g => g.Sum(x => x.Count));
+                    var allOperations = loanData.Concat(supplyData)
+                        .GroupBy(x => new { x.Date, x.Type })
+                        .Select(g => new { g.Key.Date, g.Key.Type, TotalQty = g.Sum(x => x.Qty) })
+                        .OrderBy(x => x.Date)
+                        .ThenBy(x => x.Type)
+                        .ToList();
 
                     var rows = new List<List<object>>();
-                    int totalLoans = 0;
-                    int totalSupplied = 0;
-
-                    foreach (var item in items)
+                    foreach (var op in allOperations)
                     {
-                        int loanCount = loansGrouped.ContainsKey(item.Id) ? loansGrouped[item.Id] : 0;
-                        int supplyCount = suppliesGrouped.ContainsKey(item.Id) ? suppliesGrouped[item.Id] : 0;
-
-                        if (loanCount > 0 || supplyCount > 0)
-                        {
-                            rows.Add(new List<object> { item.Id, item.Title, loanCount, supplyCount });
-                            totalLoans += loanCount;
-                            totalSupplied += supplyCount;
-                        }
+                        rows.Add(new List<object> { op.Date.ToString("dd.MM.yyyy"), op.Type, op.TotalQty });
                     }
 
-                    var totals = new List<object> { "", "ИТОГО", totalLoans, totalSupplied };
+                    int totalSupplied = supplyData.Sum(x => x.Qty);
+                    int totalLoaned = loanData.Sum(x => x.Qty);
+                    int finalBalance = totalSupplied - totalLoaned;
+
+                    var totals = new List<object> { "", "Осталось", finalBalance };
 
                     var builder = new ExcelBuilder(saveFileDialog1.FileName);
                     builder.CreateDocument(
-                        $"Отчет по операциям с {startDate:dd.MM.yyyy} по {endDate:dd.MM.yyyy}",
-                        new List<string> { "Код", "Название издания", "Выдано (шт.)", "Поставлено (шт.)" },
+                        $"Отчет по изданию: {selectedItemTitle} (с {startDate:dd.MM.yyyy} по {endDate:dd.MM.yyyy})",
+                        new List<string> { "Дата", "Тип операции", "Количество" },
                         rows,
                         totals
                     );

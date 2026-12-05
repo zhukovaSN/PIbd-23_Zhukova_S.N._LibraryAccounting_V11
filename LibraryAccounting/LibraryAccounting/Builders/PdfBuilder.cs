@@ -39,6 +39,10 @@ namespace LibraryAccounting.Builders
             chart.Width = Unit.FromCentimeter(15);
             chart.Height = Unit.FromCentimeter(10);
 
+            var legend = chart.RightArea.AddLegend();
+            legend.Format.Font.Name = "Arial";
+            legend.Format.Font.Size = 10;
+
             Series series = chart.SeriesCollection.AddSeries();
             double[] values = data.Values.ToArray();
             series.Add(values);

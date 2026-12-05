@@ -50,28 +50,35 @@ namespace LibraryAccounting.Builders
         {
             var table = new Table();
 
-            var tblBorders = new TableBorders(
-                new TopBorder() { Val = BorderValues.Single, Size = 4 },
-                new BottomBorder() { Val = BorderValues.Single, Size = 4 },
-                new LeftBorder() { Val = BorderValues.Single, Size = 4 },
-                new RightBorder() { Val = BorderValues.Single, Size = 4 },
-                new InsideHorizontalBorder() { Val = BorderValues.Single, Size = 4 },
-                new InsideVerticalBorder() { Val = BorderValues.Single, Size = 4 }
+            var tblProperties = new TableProperties(
+                new TableWidth() { Type = TableWidthUnitValues.Pct, Width = "5000" },
+                new TableJustification() { Val = TableRowAlignmentValues.Center },
+                new TableBorders(
+                    new TopBorder() { Val = BorderValues.Single, Size = 4 },
+                    new BottomBorder() { Val = BorderValues.Single, Size = 4 },
+                    new LeftBorder() { Val = BorderValues.Single, Size = 4 },
+                    new RightBorder() { Val = BorderValues.Single, Size = 4 },
+                    new InsideHorizontalBorder() { Val = BorderValues.Single, Size = 4 },
+                    new InsideVerticalBorder() { Val = BorderValues.Single, Size = 4 }
+                )
             );
-            table.AppendChild(new TableProperties(tblBorders));
+            table.AppendChild(tblProperties);
 
             var headerRow = new TableRow();
             foreach (var header in headers)
             {
-                var cell = new TableCell(new Paragraph(new Run(new Text(header))));
-                cell.AppendChild(new TableCellProperties(new Bold(), new TableCellWidth { Type = TableWidthUnitValues.Pct, Width = "5000" }));
+                var para = new Paragraph(new ParagraphProperties(new Justification() { Val = JustificationValues.Center }));
+                var run = new Run(new Text(header));
+                run.RunProperties = new RunProperties(new Bold());
+                para.AppendChild(run);
+
+                var cell = new TableCell(para);
                 headerRow.AppendChild(cell);
             }
             table.AppendChild(headerRow);
 
             if (rows.Any())
             {
-                var firstRow = rows.First();
                 var lastRows = rows.Skip(1);
 
                 var dataRows = lastRows.Select(rowData =>
@@ -79,7 +86,12 @@ namespace LibraryAccounting.Builders
                     var row = new TableRow();
                     foreach (var cellData in rowData)
                     {
-                        row.AppendChild(new TableCell(new Paragraph(new Run(new Text(cellData ?? "")))));
+                        var para = new Paragraph(new ParagraphProperties(new Justification() { Val = JustificationValues.Center }));
+                        var run = new Run(new Text(cellData ?? ""));
+                        para.AppendChild(run);
+
+                        var cell = new TableCell(para);
+                        row.AppendChild(cell);
                     }
                     return row;
                 });
