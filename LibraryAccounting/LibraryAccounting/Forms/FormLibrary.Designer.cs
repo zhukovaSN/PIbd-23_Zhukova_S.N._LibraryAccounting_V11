@@ -39,13 +39,17 @@ namespace LibraryAccounting
             operationsMenuItem = new ToolStripMenuItem();
             loansMenuItem = new ToolStripMenuItem();
             suppliesMenuItem = new ToolStripMenuItem();
+            отчетыToolStripMenuItem = new ToolStripMenuItem();
+            справочникиToolStripMenuItem = new ToolStripMenuItem();
+            операцииToolStripMenuItem = new ToolStripMenuItem();
+            диаграммаPDFToolStripMenuItem = new ToolStripMenuItem();
             menuStrip1.SuspendLayout();
             SuspendLayout();
             // 
             // menuStrip1
             // 
             menuStrip1.ImageScalingSize = new Size(20, 20);
-            menuStrip1.Items.AddRange(new ToolStripItem[] { directoriesMenuItem, operationsMenuItem });
+            menuStrip1.Items.AddRange(new ToolStripItem[] { directoriesMenuItem, operationsMenuItem, отчетыToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
             menuStrip1.Size = new Size(627, 28);
@@ -101,6 +105,34 @@ namespace LibraryAccounting
             suppliesMenuItem.Text = "Поставки";
             suppliesMenuItem.Click += suppliesMenuItem_Click;
             // 
+            // отчетыToolStripMenuItem
+            // 
+            отчетыToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { справочникиToolStripMenuItem, операцииToolStripMenuItem, диаграммаPDFToolStripMenuItem });
+            отчетыToolStripMenuItem.Name = "отчетыToolStripMenuItem";
+            отчетыToolStripMenuItem.Size = new Size(73, 24);
+            отчетыToolStripMenuItem.Text = "Отчеты";
+            // 
+            // справочникиToolStripMenuItem
+            // 
+            справочникиToolStripMenuItem.Name = "справочникиToolStripMenuItem";
+            справочникиToolStripMenuItem.Size = new Size(232, 26);
+            справочникиToolStripMenuItem.Text = "Справочники(Word)";
+            справочникиToolStripMenuItem.Click += wordReportMenuItem_Click;
+            // 
+            // операцииToolStripMenuItem
+            // 
+            операцииToolStripMenuItem.Name = "операцииToolStripMenuItem";
+            операцииToolStripMenuItem.Size = new Size(232, 26);
+            операцииToolStripMenuItem.Text = "Операции(Excel)";
+            операцииToolStripMenuItem.Click += excelReportMenuItem_Click;
+            // 
+            // диаграммаPDFToolStripMenuItem
+            // 
+            диаграммаPDFToolStripMenuItem.Name = "диаграммаPDFToolStripMenuItem";
+            диаграммаPDFToolStripMenuItem.Size = new Size(232, 26);
+            диаграммаPDFToolStripMenuItem.Text = "Диаграмма(PDF)";
+            диаграммаPDFToolStripMenuItem.Click += pdfReportMenuItem_Click;
+            // 
             // FormLibrary
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -129,5 +161,9 @@ namespace LibraryAccounting
         private ToolStripMenuItem operationsMenuItem;
         private ToolStripMenuItem loansMenuItem;
         private ToolStripMenuItem suppliesMenuItem;
+        private ToolStripMenuItem отчетыToolStripMenuItem;
+        private ToolStripMenuItem справочникиToolStripMenuItem;
+        private ToolStripMenuItem операцииToolStripMenuItem;
+        private ToolStripMenuItem диаграммаPDFToolStripMenuItem;
     }
 }
